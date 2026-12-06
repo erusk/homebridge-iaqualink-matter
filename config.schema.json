@@ -24,6 +24,12 @@
         "type": "boolean",
         "default": true
       },
+      "exposeOneTouchScenes": {
+        "title": "Expose OneTouch Scenes",
+        "description": "Show configured OneTouch scenes by label. Beta support reports scene state only; scene commands are not enabled.",
+        "type": "boolean",
+        "default": true
+      },
       "poolLightProgram": {
         "title": "Pool Light Program",
         "type": "string",
@@ -63,7 +69,7 @@
       },
       "excludedDeviceNames": {
         "title": "Other Devices to Hide",
-        "description": "Aux circuit names as iAquaLink shows them (for example, Jet Pump), or any device ID. Use the checklist above for built-in equipment. The Homebridge log lists every discovered device's name and ID at startup.",
+        "description": "Aux circuit, WaterColors zone or OneTouch scene names as they appear in the log (for example, Jet Pump or OneTouch Clean Mode), or any device ID. Use the checklist above for built-in equipment. The Homebridge log lists every discovered device's name and ID at startup.",
         "type": "array",
         "items": {"type": "string", "title": "Device name or ID"}
       },
@@ -72,7 +78,7 @@
   },
   "layout": [
     "name", "username", "password", "enableCloudControl", "pollIntervalSeconds",
-    "exposeLightShows",
+    "exposeLightShows", "exposeOneTouchScenes",
     "poolLightProgram", "spaLightProgram",
     {
       "type": "fieldset",

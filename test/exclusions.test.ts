@@ -25,6 +25,13 @@ describe('createExclusionMatcher', () => {
     expect(isExcluded({ id: 'aux-5', name: 'Bubblers' })).toBe(false);
   });
 
+  it('matches WaterColors zones and OneTouch scenes by their names', () => {
+    const { isExcluded } = createExclusionMatcher({ excludedDeviceNames: ['pool lights', 'OneTouch Clean Mode'] });
+    expect(isExcluded({ id: 'icl-1', name: 'Pool Lights' })).toBe(true);
+    expect(isExcluded({ id: 'onetouch-3', name: 'OneTouch Clean Mode' })).toBe(true);
+    expect(isExcluded({ id: 'onetouch-4', name: 'OneTouch Spa Mode' })).toBe(false);
+  });
+
   it('does not match built-in equipment by name, which is not unique', () => {
     // A heat-only heat pump is reported as "Pool Heater", the same name as the
     // real pool heater, so a name entry would hide both.

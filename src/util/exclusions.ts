@@ -18,11 +18,16 @@ export interface ExclusionMatcher {
  * Builds a matcher for equipment the user chose not to publish. Every entry,
  * from `excludedDevices` (IDs picked in the Homebridge UI) or
  * `excludedDeviceNames` (free text), matches a device ID case-insensitively.
- * Free text also matches the iAquaLink label of an aux circuit (`aux-*`), whose
- * ID depends on the slot it is wired to. Built-in equipment is matched by ID
- * only: its names are not unique (a heat-only heat pump is also reported as
- * "Pool Heater") and can change between polls.
+ * Free text also matches the name of a device the user labelled in iAquaLink:
+ * an aux circuit (`aux-*`), a WaterColors light zone (`icl-*`) or a OneTouch
+ * scene (`onetouch-*`, named "OneTouch <label>"), whose IDs depend on slots.
+ * Built-in equipment is matched by ID only: its names are not unique (a
+ * heat-only heat pump is also reported as "Pool Heater") and can change
+ * between polls.
  */
+// Devices whose names come from the user's own iAquaLink labels.
+const LABELLED_PREFIXES = ['aux-', 'icl-', 'onetouch-'];
+
 export function createExclusionMatcher(config: ExclusionConfig): ExclusionMatcher {
   const toEntries = (list: string[]) => list
     .map((entry) => ({ raw: entry.trim(), key: normalize(entry) }))
@@ -30,7 +35,7 @@ export function createExclusionMatcher(config: ExclusionConfig): ExclusionMatche
   const typed = toEntries(stringList(config.excludedDeviceNames));
   const keys = new Set([...toEntries(stringList(config.excludedDevices)), ...typed].map((entry) => entry.key));
   const matches = (key: string, item: Device) => key === normalize(item.id)
-    || (item.id.startsWith('aux-') && key === normalize(item.name));
+    || (LABELLED_PREFIXES.some((prefix) => item.id.startsWith(prefix)) && key === normalize(item.name));
   return {
     isExcluded: (item) => [...keys].some((key) => matches(key, item)),
     unmatched: (equipment) => [...new Map(typed.map((entry) => [entry.key, entry.raw])).entries()]

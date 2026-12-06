@@ -36,6 +36,7 @@ export class IAquaLinkPlatform implements DynamicPlatformPlugin {
       ? new MockIAquaLinkProvider()
       : new CloudIAquaLinkProvider(log, config.username, config.password, {
           enableCloudControl: config.enableCloudControl !== false,
+          exposeOneTouchScenes: config.exposeOneTouchScenes !== false,
         });
     this.matterPublisher = new MatterPublisher(api, log, {
       setPower: (id, on) => this.setPower(id, on),
@@ -279,7 +280,8 @@ export class IAquaLinkPlatform implements DynamicPlatformPlugin {
     const unmatched = this.exclusions.unmatched([...equipment, ...excluded]);
     if (unmatched.length) {
       this.log.warn(`Hide Devices: no device matches ${unmatched.map((entry) => `"${entry}"`).join(', ')}. `
-        + 'Use the checklist for built-in equipment, or an ID or aux circuit name from the Discovered devices line.');
+        + 'Use the checklist for built-in equipment, or an ID, or the name of an aux circuit, WaterColors zone or OneTouch scene, '
+          + 'from the Discovered devices line.');
     }
     for (const [index, item] of equipment.entries()) {
       const uuid = this.api.hap.uuid.generate(`iaqualink:${item.id}`);

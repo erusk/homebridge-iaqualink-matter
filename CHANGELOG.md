@@ -8,15 +8,41 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Hide equipment you don't have or don't use. Pick devices under **Hide Devices** in the plugin settings (`excludedDevices`), or list other device names or IDs, such as an aux circuit's iAquaLink label (`excludedDeviceNames`). Hidden devices are not published to HomeKit or Matter, and are removed from both if they were published before. Names match aux circuits only; built-in equipment is matched by ID. The log lists every discovered device with its ID at startup, and warns about typed entries that match no device.
+- Hide equipment you don't have or don't use. Pick devices under **Hide Devices** in the plugin settings (`excludedDevices`), or list other device names or IDs, such as an aux circuit's iAquaLink label (`excludedDeviceNames`). Hidden devices are not published to HomeKit or Matter, and are removed from both if they were published before. Names match devices labelled in iAquaLink only (aux circuits, WaterColors zones and OneTouch scenes); built-in equipment is matched by ID. The log lists every discovered device with its ID at startup, and warns about typed entries that match no device.
 
 ### Fixed
 
 - Remove the light color and show switches from HomeKit when **Expose Light Colors and Shows as Switches** is turned off. They were left behind on the light until its accessory was removed, as was any program no longer in the list.
 
+## [1.0.12-beta.1] - 2026-11-29
+
+### Fixed
+
+- Prefix scene names with “OneTouch” so the OneTouch Spa Mode scene is distinct from the existing Spa Mode equipment switch. Refresh HAP names and Matter node labels for existing scenes while retaining the same accessory IDs and pairings. ICL zones and OneTouch scenes remain monitoring-only.
+
+## [1.0.12-beta.0] - 2026-11-23
+
+### Added
+
+- Discover Infinite WaterColors RS-485 light zones from `icl_info_list`, preserving zone names and stable zone IDs. Report power and brightness through read-only HomeKit lights and Matter dimmable lights. ICL color, shows, and write commands are not enabled.
+- Expose configured OneTouch scenes (`status: "1"`) by label as separate monitoring switches, including custom scenes such as Clean Mode. Add `exposeOneTouchScenes` (default `true`) to disable scene discovery.
+
 ### Changed
 
-- Declare support for Node.js 26, which Homebridge 2.5 runs on, so Homebridge no longer warns that the plugin requires Node.js 22 or 24.
+- OneTouch scenes use their own slot-based IDs rather than being mapped to a few equipment labels. Scene switches report controller state only; unverified activation/deactivation commands are disabled in this beta.
+- Enforce read-only HomeKit characteristics and reject Matter power/dimming commands for monitoring accessories, even with cloud control enabled.
+
+## [1.0.11] - 2026-11-23
+
+### Fixed
+
+- Accept the maximum heating setpoint of 40°C / 104°F in HomeKit without an illegal-value warning or clamping to 39.9°C. Anchor heating characteristics at 1°C (which rounds to the controller's 34°F minimum) to avoid floating-point errors in Homebridge's 0.1°C step validation.
+
+## [1.0.10] - 2026-11-22
+
+### Added
+
+- Declare Node.js 26 support, verified on v26.13.1. Use Homebridge 2.5 or later with Node.js 26.
 
 ## [1.0.9] - 2026-11-10
 

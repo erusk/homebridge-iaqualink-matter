@@ -30,7 +30,8 @@ Homebridge 2 platform plugin for Jandy iAquaLink pool and spa controllers. It di
 ## Requirements
 
 - Homebridge 2.0 or later
-- Node.js 22.12, 24, or 26
+- Node.js 22.12+, 24.x, or 26.x, tested with v26.13.1
+- Homebridge 2.5 or later when using Node.js 26
 - A supported Jandy iAquaLink controller
 - An iAquaLink account with access to the controller
 
@@ -70,6 +71,7 @@ The recommended configuration method is the Homebridge UI. A minimal manual conf
 | `enableCloudControl` | `true` | Permit commands that change real pool equipment. Disable for monitoring only. |
 | `pollIntervalSeconds` | `30` | Cloud polling interval from 15 to 300 seconds. |
 | `exposeLightShows` | `true` | Expose each discovered Jandy light color and show as a momentary HomeKit switch. Disable for a simpler HomeKit layout. |
+| `exposeOneTouchScenes` | `true` | Expose configured OneTouch scenes by label as monitoring switches. Beta support reports state only; scene commands are disabled. |
 | `poolLightProgram` | `Caribbean Blue` | Program selected when the Matter pool light is turned on.  Matter does not currently support multiple switches under one device, so you must sellect a default light color if you are using Matter to turn the light on and off. |
 | `spaLightProgram` | `Caribbean Blue` | Program selected when the Matter spa light is turned on. Matter does not currently support multiple switches under one device, so you must sellect a default light color if you are using Matter to turn the light on and off. |
 | `excludedDevices` | `[]` | Equipment IDs not to publish to HomeKit or Matter, chosen under **Hide Devices** in Homebridge UI. See [Hiding devices](#hiding-devices). |
@@ -81,7 +83,7 @@ The recommended configuration method is the Homebridge UI. A minimal manual conf
 
 iAquaLink can report equipment you don't have or don't use, such as a heater on a system without one. To keep it out of HomeKit and Matter, open **Hide Devices** in the plugin settings and check it, then restart. A hidden device is removed if it was published before, and anything that referenced it (scenes, automations, Matter pairings of that device) loses it.
 
-For devices not in the checklist, such as auxiliary circuits with custom labels, add the name as iAquaLink shows it (for example `Jet Pump`) or the device's ID under **Other Devices to Hide**. Matching ignores case. Names only match aux circuits: built-in equipment is matched by ID, because its names are not unique. At startup the log lists each discovered device with its ID, marking hidden ones `[excluded]`, and warns about any typed entry that matches no device. Checking equipment your system doesn't have is harmless:
+For devices not in the checklist, such as auxiliary circuits with custom labels, add the name as iAquaLink shows it (for example `Jet Pump`) or the device's ID under **Other Devices to Hide**. Matching ignores case. Names only match devices you labelled in iAquaLink (aux circuits, WaterColors light zones and OneTouch scenes, which appear as `OneTouch <label>`): built-in equipment is matched by ID, because its names are not unique. At startup the log lists each discovered device with its ID, marking hidden ones `[excluded]`, and warns about any typed entry that matches no device. Checking equipment your system doesn't have is harmless:
 
 ```
 Discovered devices: Air Temperature (air-temperature), Pool Heater (pool-heater) [excluded], ...
@@ -96,6 +98,14 @@ Hiding a temperature sensor does not affect the thermostats that read it.
 Cloud writes are enabled by default, allowing the plugin to control discovered pumps, heaters, the heat pump/chiller, mapped auxiliaries, and Jandy lights. Set `enableCloudControl` to `false` for monitoring only.
 
 Test commands individually after enabling control. The plugin uses undocumented cloud endpoints that may behave differently across controller models. The salt-water chlorinator remains read-only because no verified write command is available.
+
+### Infinite WaterColors and OneTouch (beta)
+
+Infinite WaterColors RS-485 zones from `icl_info_list` appear under their zone names as HomeKit lights with power and brightness, and as Matter dimmable lights. Each zone has its own stable ID, independent of relay lights and zone names. Brightness is reported even while a zone is off. Color, white-channel values, shows, and ICL writes are not supported in this beta.
+
+Configured OneTouch scenes (`status: "1"`) appear as separate switches with a “OneTouch” prefix, including “OneTouch All OFF”, “OneTouch Spa Mode”, and “OneTouch Clean Mode”. This distinguishes scenes from equipment such as the existing Spa Mode switch. Scene IDs stay unchanged when upgrading from beta.0. Their state follows the controller's reported `state`; it does not infer whether every action in a scene has completed. Set `exposeOneTouchScenes` to `false` and restart Homebridge to hide them.
+
+Both additions are **monitoring only**, even with cloud control enabled. HomeKit characteristics are read-only, and Matter power/dimming requests return an error. Change a zone or scene from iAquaLink and allow one polling interval to check the reported state. OneTouch scenes previously recognized by equipment labels now use separate scene IDs and no longer issue unverified scene commands.
 
 After the cloud accepts a temperature change, iAquaLink may still return the previous setpoint for one or more polls. The plugin temporarily retains the accepted setpoint for at least 60 seconds (or two polling intervals) so HomeKit and Matter do not jump back to stale values. This command-confirmation behavior is automatic and does not need a separate setting.
 
